@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>BABYLON NAV | ملاحة بابل</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#081522;--panel:#102235;--line:#29445b;--blue:#19a7ff;--txt:#eef7ff;--muted:#9bb1c5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Tahoma,Arial,sans-serif}
+header{height:62px;display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#091827;border-bottom:1px solid var(--line)}
+.logo{font-size:19px;font-weight:900;letter-spacing:.5px}.logo b{color:var(--blue)}.tag{font-size:10px;color:var(--muted);margin-top:3px}
+main{height:calc(100dvh - 62px);display:grid;grid-template-columns:340px 1fr}
+aside{background:var(--panel);padding:14px;overflow:auto;border-left:1px solid var(--line)}
+h2{font-size:16px;margin:3px 0 10px}.desc{font-size:11px;color:var(--muted);line-height:1.7;margin-bottom:12px}
+.field{margin:10px 0}.field label{display:block;font-size:11px;color:#a9c4da;margin-bottom:6px}
+input{width:100%;border:1px solid var(--line);background:#081827;color:white;border-radius:10px;padding:12px;font:inherit;font-size:13px;outline:none}
+input:focus{border-color:var(--blue)}button{font:inherit;border:1px solid var(--line);background:#15324a;color:white;border-radius:10px;padding:11px 12px;cursor:pointer}
+button.primary{background:#087bc0;border-color:#159be7;font-weight:bold;width:100%;margin-top:8px}
+button.secondary{width:100%;margin-top:7px;background:#10283d}
+button:disabled{opacity:.5}
+.row{display:flex;gap:7px}.row button{flex:1}
+#map{height:100%;width:100%;background:#dce5e9}
+#status{font-size:11px;color:#b9d4e8;line-height:1.7;margin:10px 0;padding:9px;background:#0a1a29;border:1px solid var(--line);border-radius:9px}
+#routeInfo{display:none;margin-top:10px;padding:11px;border:1px solid #1f6086;background:#0a2940;border-radius:10px}
+.big{font-size:19px;font-weight:800;color:#7ed0ff}.small{font-size:11px;color:#b5c8d8;margin-top:4px}
+#steps{font-size:12px;line-height:1.8;padding-right:18px;color:#d9e8f4}
+.leaflet-control-attribution{font-size:9px!important}
+.pin-label{background:#10283d;color:white;border:1px solid #4b7798;border-radius:7px;padding:4px 7px;font:12px Tahoma}
+@media(max-width:760px){
+ header{height:56px;padding:7px 11px}.logo{font-size:16px}main{height:calc(100dvh - 56px);display:flex;flex-direction:column}
+ #map{order:1;flex:1;min-height:42vh}aside{order:2;flex:0 0 auto;max-height:48dvh;border-left:0;border-top:1px solid var(--line);padding:10px}
+ h2{font-size:14px}.desc{display:none}.field{margin:7px 0}.field label{margin-bottom:4px}input{padding:10px}
+ button{padding:9px;font-size:12px}button.primary{margin-top:6px}#status{margin:7px 0;padding:7px}
+ #routeInfo{padding:8px;margin-top:7px}#steps{max-height:90px;overflow:auto}
+}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="logo"><b>BABYLON</b> NAV <span style="font-size:10px;color:#f3b44c">1.0</span></div><div class="tag">ملاحة ذكية لمحافظة بابل</div></div>
+ <button id="locateTop" title="موقعي الحالي">◎ موقعي</button>
+</header>
+<main>
+<aside>
+ <h2>وين تريد تروح؟</h2>
+ <div class="desc">ابحث عن وجهتك داخل محافظة بابل، وحدد موقع انطلاقك أو استخدم GPS حتى نرسم لك الطريق على الشوارع.</div>
+ <div class="field"><label for="from">نقطة الانطلاق</label><input id="from" placeholder="موقعي الحالي (أو اكتب مكان الانطلاق)"></div>
+ <div class="field"><label for="to">الوجهة داخل بابل</label><input id="to" placeholder="مثلاً: شارع 40، الحلة أو جامعة بابل"></div>
+ <div class="row"><button id="gps">◎ استخدم موقعي</button><button id="swap">⇅ تبديل</button></div>
+ <button class="primary" id="route">اعرض أفضل طريق</button>
+ <button class="secondary" id="clear">مسح المسار</button>
+ <div id="status">الخريطة جاهزة. ابحث عن وجهتك أو اضغط «استخدم موقعي» للانطلاق.</div>
+ <div id="routeInfo"><div class="big" id="distance">—</div><div class="small" id="duration">—</div><div class="small" id="routeLabel">المسار المقترح</div><ol id="steps"></ol></div>
+ <div class="desc" style="margin-top:12px">الملاحة تعتمد على بيانات الطرق المتاحة في OpenStreetMap. قد تختلف أوقات الوصول عن الواقع بسبب عدم توفر بيانات ازدحام حيّة.</div>
+</aside>
+<div id="map"></div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const BABYLON_BOUNDS=[[32.05,44.00],[33.05,45.15]];
+const map=L.map('map',{zoomControl:true}).setView([32.48,44.42],10);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+ maxZoom:19,attribution:'© OpenStreetMap contributors'
+}).addTo(map);
+let start=null,destination=null,routeLayer=null,startMarker=null,endMarker=null,meMarker=null,lastRoutes=[];
+const $=id=>document.getElementById(id);
+function status(t){$('status').textContent=t}
+function inBabil(lat,lon){return lat>=32.05&&lat<=33.05&&lon>=44.00&&lon<=45.15}
+function markerIcon(color){return L.divIcon({className:'',html:`<div style="width:18px;height:18px;border-radius:50%;background:${color};border:3px solid white;box-shadow:0 1px 7px #0008"></div>`,iconSize:[18,18],iconAnchor:[9,9]})}
+function setMarker(which,latlon,label){
+ const mk=L.marker([latlon.lat,latlon.lon],{icon:markerIcon(which==='start'?'#18a8ff':'#20bd78')}).addTo(map).bindPopup(label);
+ if(which==='start'){if(startMarker)map.removeLayer(startMarker);startMarker=mk;start=latlon}
+ else{if(endMarker)map.removeLayer(endMarker);endMarker=mk;destination=latlon}
+}
+async function geocode(q){
+ const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=iq&viewbox=44.00,33.05,45.15,32.05&bounded=1&accept-language=ar&q='+encodeURIComponent(q+', محافظة بابل، العراق');
+ const r=await fetch(url,{headers:{'Accept':'application/json'}});
+ if(!r.ok)throw new Error('خدمة البحث غير متاحة حالياً');
+ const data=await r.json();
+ const found=data.filter(x=>inBabil(+x.lat,+x.lon));
+ if(!found.length)throw new Error('ما لكيت هذا المكان داخل محافظة بابل. جرّب اسم المنطقة أو أقرب شارع.');
+ return found[0];
+}
+async function findPlace(q,which){
+ const d=await geocode(q);
+ const point={lat:+d.lat,lon:+d.lon,name:d.name||d.display_name};
+ setMarker(which,point,point.name);
+ map.flyTo([point.lat,point.lon],16);
+ return point;
+}
+function formatDistance(m){return m>=1000?(m/1000).toFixed(1)+' كم':Math.round(m)+' متر'}
+function maneuverText(step){
+ const m=step.maneuver||{},type=m.type||'',mod=m.modifier||'';
+ const words={depart:'انطلق',arrive:'وصلت إلى وجهتك',turn:'انعطف',new_name:'واصل باتجاه',continue:'استمر',roundabout:'ادخل الدوار',merge:'اندماج',fork:'اختر التفرع',end_of_road:'نهاية الطريق'};
+ const turns={left:'يساراً',right:'يميناً',straight:'للأمام',slight_left:'يساراً قليلاً',slight_right:'يميناً قليلاً',uturn:'استدر'};
+ let t=words[type]||'واصل السير';
+ if(turns[mod])t+=' '+turns[mod];
+ if(step.name)t+=' باتجاه '+step.name;
+ return t;
+}
+async function buildRoute(){
+ try{
+  $('route').disabled=true;status('جارٍ تحديد المواقع وحساب المسار...');
+  if(!$('to').value.trim())throw new Error('اكتب اسم الوجهة أولاً.');
+  if(!$('from').value.trim()||$('from').value.trim()==='موقعي الحالي'){
+   if(!start)await getGPS(false);
+  }else if(!start||start.name!==$('from').value.trim()){
+   const a=await findPlace($('from').value.trim(),'start');start=a;
+  }
+  if(!destination||destination.name!==$('to').value.trim()){
+   const b=await findPlace($('to').value.trim(),'end');destination=b;
+  }
+  if(!start||!destination)throw new Error('حدد نقطة الانطلاق والوجهة.');
+  const url=`https://router.project-osrm.org/route/v1/driving/${start.lon},${start.lat};${destination.lon},${destination.lat}?alternatives=3&steps=true&overview=full&geometries=geojson`;
+  const r=await fetch(url);if(!r.ok)throw new Error('تعذر حساب الطريق حالياً.');
+  const data=await r.json();if(data.code!=='Ok'||!data.routes?.length)throw new Error('ماكو طريق متاح بين هذين الموقعين ضمن بيانات الطرق.');
+  lastRoutes=data.routes;
+  if(routeLayer)map.removeLayer(routeLayer);
+  routeLayer=L.geoJSON(data.routes[0].geometry,{style:{color:'#087fd0',weight:7,opacity:.9}}).addTo(map);
+  map.fitBounds(routeLayer.getBounds(),{padding:[35,35]});
+  const rt=data.routes[0];
+  $('distance').textContent=formatDistance(rt.distance);
+  $('duration').textContent='الوقت التقريبي: '+Math.round(rt.duration/60)+' دقيقة';
+  $('routeLabel').textContent=data.routes.length>1?'تم اختيار المسار المقترح. تتوفر '+data.routes.length+' مسارات إذا كانت متاحة.':'المسار المتاح حسب بيانات الطرق';
+  const steps=rt.legs.flatMap(l=>l.steps).filter(x=>x.distance>5);
+  $('steps').innerHTML='';
+  steps.slice(0,14).forEach(st=>{const li=document.createElement('li');li.textContent=maneuverText(st)+' — '+formatDistance(st.distance);$('steps').appendChild(li)});
+  $('routeInfo').style.display='block';status('تم رسم الطريق. اتبع الخط الأزرق للوصول إلى وجهتك.');
+ }catch(e){status(e.message||'حدث خطأ أثناء حساب الطريق.')}
+ finally{$('route').disabled=false}
+}
+function getGPS(shouldRoute=true){
+ return new Promise((resolve,reject)=>{
+  if(!navigator.geolocation){const e=new Error('المتصفح لا يدعم تحديد الموقع.');status(e.message);reject(e);return}
+  status('بانتظار إذن تحديد موقعك...');
+  navigator.geolocation.getCurrentPosition(pos=>{
+   const lat=pos.coords.latitude,lon=pos.coords.longitude;
+   if(!inBabil(lat,lon)){status('موقعك الحالي خارج حدود محافظة بابل. تقدر تكتب نقطة انطلاق داخل بابل.');reject(new Error('الموقع خارج بابل'));return}
+   const point={lat,lon,name:'موقعي الحالي'};
+   setMarker('start',point,'موقعي الحالي');$('from').value='موقعي الحالي';map.setView([lat,lon],16);
+   if(meMarker)map.removeLayer(meMarker);
+   meMarker=L.circleMarker([lat,lon],{radius:7,color:'#fff',weight:3,fillColor:'#087fd0',fillOpacity:1}).addTo(map);
+   status('تم تحديد موقعك. اكتب وجهتك واضغط اعرض أفضل طريق.');resolve(point);
+   if(shouldRoute&&$('to').value.trim())buildRoute();
+  },err=>{let msg=err.code===1?'لازم تسمح للمتصفح باستخدام موقعك. افتح الموقع عبر HTTPS ووافق على إذن الموقع.':'ما قدرنا نحدد موقعك؛ اكتب نقطة الانطلاق يدوياً.';status(msg);reject(new Error(msg))},{enableHighAccuracy:true,timeout:15000,maximumAge:10000});
+ });
+}
+$('gps').onclick=()=>getGPS(false).catch(()=>{});
+$('locateTop').onclick=()=>getGPS(false).catch(()=>{});
+$('route').onclick=buildRoute;
+$('swap').onclick=()=>{
+ const a=$('from').value;$ ('from').value=$('to').value;$ ('to').value=a;
+ const p=start;start=destination;destination=p;
+ if(start&&destination){setMarker('start',start,'نقطة الانطلاق');setMarker('end',destination,'الوجهة')}
+};
+$('clear').onclick=()=>{
+ if(routeLayer)map.removeLayer(routeLayer);routeLayer=null;
+ if(startMarker)map.removeLayer(startMarker);if(endMarker)map.removeLayer(endMarker);
+ start=null;destination=null;$('routeInfo').style.display='none';status('تم مسح المسار. اكتب وجهة جديدة.');
+};
+map.on('click',e=>{
+ if(!$('from').value.trim()||$('from').value==='موقعي الحالي'){
+  $('from').value='نقطة على الخريطة';setMarker('start',{lat:e.latlng.lat,lon:e.latlng.lng,name:'نقطة على الخريطة'},'نقطة الانطلاق');
+ }else{
+  $('to').value='وجهة محددة على الخريطة';setMarker('end',{lat:e.latlng.lat,lon:e.latlng.lng,name:'وجهة محددة'},'الوجهة');
+ }
+});
+</script>
+</body>
+</html>
