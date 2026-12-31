@@ -1,171 +1,147 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>BABYLON NAV | ملاحة بابل</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b1a">
+<title>BABYLON HERITAGE | موسوعة آثار بابل</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--bg:#081522;--panel:#102235;--line:#29445b;--blue:#19a7ff;--txt:#eef7ff;--muted:#9bb1c5}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Tahoma,Arial,sans-serif}
-header{height:62px;display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#091827;border-bottom:1px solid var(--line)}
-.logo{font-size:19px;font-weight:900;letter-spacing:.5px}.logo b{color:var(--blue)}.tag{font-size:10px;color:var(--muted);margin-top:3px}
-main{height:calc(100dvh - 62px);display:grid;grid-template-columns:340px 1fr}
-aside{background:var(--panel);padding:14px;overflow:auto;border-left:1px solid var(--line)}
-h2{font-size:16px;margin:3px 0 10px}.desc{font-size:11px;color:var(--muted);line-height:1.7;margin-bottom:12px}
-.field{margin:10px 0}.field label{display:block;font-size:11px;color:#a9c4da;margin-bottom:6px}
-input{width:100%;border:1px solid var(--line);background:#081827;color:white;border-radius:10px;padding:12px;font:inherit;font-size:13px;outline:none}
-input:focus{border-color:var(--blue)}button{font:inherit;border:1px solid var(--line);background:#15324a;color:white;border-radius:10px;padding:11px 12px;cursor:pointer}
-button.primary{background:#087bc0;border-color:#159be7;font-weight:bold;width:100%;margin-top:8px}
-button.secondary{width:100%;margin-top:7px;background:#10283d}
-button:disabled{opacity:.5}
-.row{display:flex;gap:7px}.row button{flex:1}
-#map{height:100%;width:100%;background:#dce5e9}
-#status{font-size:11px;color:#b9d4e8;line-height:1.7;margin:10px 0;padding:9px;background:#0a1a29;border:1px solid var(--line);border-radius:9px}
-#routeInfo{display:none;margin-top:10px;padding:11px;border:1px solid #1f6086;background:#0a2940;border-radius:10px}
-.big{font-size:19px;font-weight:800;color:#7ed0ff}.small{font-size:11px;color:#b5c8d8;margin-top:4px}
-#steps{font-size:12px;line-height:1.8;padding-right:18px;color:#d9e8f4}
-.leaflet-control-attribution{font-size:9px!important}
-.pin-label{background:#10283d;color:white;border:1px solid #4b7798;border-radius:7px;padding:4px 7px;font:12px Tahoma}
-@media(max-width:760px){
- header{height:56px;padding:7px 11px}.logo{font-size:16px}main{height:calc(100dvh - 56px);display:flex;flex-direction:column}
- #map{order:1;flex:1;min-height:42vh}aside{order:2;flex:0 0 auto;max-height:48dvh;border-left:0;border-top:1px solid var(--line);padding:10px}
- h2{font-size:14px}.desc{display:none}.field{margin:7px 0}.field label{margin-bottom:4px}input{padding:10px}
- button{padding:9px;font-size:12px}button.primary{margin-top:6px}#status{margin:7px 0;padding:7px}
- #routeInfo{padding:8px;margin-top:7px}#steps{max-height:90px;overflow:auto}
-}
+:root{--ink:#172321;--muted:#64716a;--paper:#f3f0e7;--sand:#dfd2b8;--gold:#b18a4a;--deep:#172d29;--green:#34594d;--white:#fffdf7}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.85}
+a{color:inherit}.top{position:sticky;top:0;z-index:1000;background:#172d29ed;color:#f8f1e3;backdrop-filter:blur(14px);border-bottom:1px solid #ffffff20}.nav{max-width:1220px;margin:auto;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:1px}.seal{width:42px;height:42px;border:1px solid #c8a76c;border-radius:50%;display:grid;place-items:center;color:#d9bb7e;font-size:23px}.brand small{display:block;font-size:9px;color:#c6b58e;letter-spacing:2px;font-weight:400}.links{display:flex;gap:18px;flex-wrap:wrap}.links a{text-decoration:none;font-size:12px;color:#e2d8c5}.links a:hover{color:#e7c27b}
+.hero{min-height:610px;display:flex;align-items:end;position:relative;overflow:hidden;background:linear-gradient(90deg,#10231ee8 0%,#10231e99 50%,#10231e33 100%),url('https://cyarkpublicdata.blob.core.windows.net/projects/BBL/public_front/BBL_hero_image.jpg') center/cover no-repeat;color:#fff}.hero:after{content:"";position:absolute;inset:auto 0 0;height:170px;background:linear-gradient(transparent,#111e1b)}.hero-inner{position:relative;z-index:1;max-width:1220px;width:100%;margin:auto;padding:90px 24px 82px}.eyebrow{color:#e2c486;font-size:12px;letter-spacing:3px;font-weight:bold}.hero h1{font-size:clamp(44px,8vw,92px);line-height:1.12;margin:18px 0 14px;max-width:750px}.hero p{max-width:640px;color:#eee5d5;font-size:17px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.btn{display:inline-block;padding:12px 20px;border-radius:4px;text-decoration:none;font-weight:bold;font-size:13px}.btn.gold{background:#c09b5b;color:#17231e}.btn.ghost{border:1px solid #ffffff8c;color:white}
+.wrap{max-width:1180px;margin:auto;padding:70px 22px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:28px}.kicker{font-size:11px;letter-spacing:2px;color:#9a753e;font-weight:bold}.section-head h2{font-size:clamp(27px,4vw,42px);margin:5px 0 0;line-height:1.35}.section-head p{max-width:450px;color:var(--muted);font-size:13px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--deep);color:#f4ead7}.stat{padding:27px;border-left:1px solid #ffffff20}.stat b{display:block;font-size:28px;color:#e2c486}.stat span{font-size:11px;color:#d0c5ad}
+.intro-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:45px;align-items:center}.intro-copy p{color:#56645e}.quote{padding:27px;background:#e7dfcf;border-right:4px solid var(--gold);font-size:18px;color:#34453e}.timeline{border-right:1px solid #c6b58e;padding-right:22px}.event{position:relative;padding:0 0 23px}.event:before{content:"";position:absolute;right:-28px;top:10px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px var(--paper)}.event b{color:#916d35}.event p{margin:4px 0;color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.card{background:var(--white);border:1px solid #e2dacb;box-shadow:0 8px 28px #392b160b}.card-img{height:210px;background:linear-gradient(135deg,#253d35,#a88750);position:relative;overflow:hidden}.card-img img{width:100%;height:100%;object-fit:cover;display:block}.card-img .placeholder{position:absolute;inset:0;display:grid;place-items:center;color:#e7d4aa;font-size:42px}.card-body{padding:20px}.card-body h3{margin:0 0 7px;font-size:20px}.card-body p{font-size:13px;color:var(--muted);margin:0}.tag{display:inline-block;margin-top:13px;color:#8a6939;font-size:10px;border:1px solid #d7c6a5;padding:3px 8px}
+.palace{background:var(--deep);color:#f4eddf}.palace .section-head p{color:#c4c9be}.palace-grid{display:grid;grid-template-columns:1fr 1fr;gap:35px;align-items:center}.palace-photo{min-height:360px;background:linear-gradient(135deg,#30483e,#9d8258);position:relative;overflow:hidden}.palace-photo img{width:100%;height:100%;min-height:360px;object-fit:cover}.palace-copy p{color:#d2d5ca;font-size:14px}.note{border:1px solid #c5a66c66;background:#ffffff09;padding:16px;margin-top:18px;color:#e4d2ad;font-size:12px}
+.map-shell{background:#fffdf7;border:1px solid #ded4c1;padding:12px;box-shadow:0 10px 35px #392b160c}.map-top{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:5px 8px 13px;font-size:12px;color:var(--muted)}#map{height:510px;width:100%;background:#ddd}.map-note{font-size:11px;color:#68756e;margin:12px 5px 3px}
+.gallery{background:#e9e2d4}.gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.photo{height:220px;position:relative;background:#263e36;overflow:hidden;cursor:pointer}.photo img{width:100%;height:100%;object-fit:cover;transition:.4s}.photo:hover img{transform:scale(1.05)}.photo span{position:absolute;bottom:0;right:0;left:0;padding:35px 12px 10px;background:linear-gradient(transparent,#000b);color:white;font-size:12px}.photo.loading:after{content:"جارٍ تحميل الصورة...";position:absolute;inset:0;display:grid;place-items:center;color:#e7d4aa;font-size:12px}
+.sources{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.source{padding:17px;background:#fffdf7;border:1px solid #e2dacb;text-decoration:none}.source b{display:block;color:#36584b;margin-bottom:5px}.source span{font-size:11px;color:#68756e}
+footer{background:#10231e;color:#c9c1af;padding:36px 22px;text-align:center;font-size:11px}footer b{color:#e4c27e}
+@media(max-width:800px){.links{display:none}.hero{min-height:560px}.hero-inner{padding-bottom:65px}.stats{grid-template-columns:repeat(2,1fr)}.stat{padding:18px}.intro-grid,.palace-grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.gallery-grid{grid-template-columns:repeat(2,1fr)}.section-head{display:block}.section-head p{margin-top:12px}.wrap{padding:52px 16px}#map{height:430px}}
+@media(max-width:480px){.cards{grid-template-columns:1fr}.hero p{font-size:14px}.photo{height:170px}.gallery-grid{gap:8px}.stat b{font-size:23px}}
+
+/* BABYLON HERITAGE 3.0 — stable vertical page layout */
+html{scroll-behavior:smooth;scroll-padding-top:86px;overflow-x:hidden}
+body{width:100%;min-width:320px;overflow-x:hidden;overflow-y:auto}
+.top{position:sticky;top:0;min-height:68px}
+.nav{min-height:68px;max-width:1320px}
+.links{align-items:center;gap:clamp(10px,1.7vw,24px)}
+.links a{display:inline-flex;align-items:center;gap:6px;padding:9px 2px;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+.links a:hover{border-color:#d9b66e}.links a i{width:16px;height:16px;stroke-width:1.8}
+.hero{min-height:min(760px,calc(100svh - 68px));background-position:center 42%}
+.hero-inner{max-width:1320px}
+.wrap{max-width:1320px;padding-top:82px;padding-bottom:82px}
+#sites{scroll-margin-top:78px}
+.cards{gap:22px}
+.card{border-radius:16px;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-5px);box-shadow:0 18px 40px #392b1618}
+.card-img{height:235px}
+.card-body{padding:23px}
+.card-body h3{display:flex;align-items:center;gap:9px}
+.card-body h3:before{content:'✦';color:var(--gold);font-size:14px}
+.section-head h2{letter-spacing:-.5px}
+.stats{max-width:none}
+.stat{position:relative}
+.stat:before{content:'✧';display:block;color:#d9b66e;font-size:19px;margin-bottom:5px}
+.map-shell{border-radius:18px;overflow:hidden}
+#map{height:570px;border-radius:10px}
+.gallery-grid .photo{border-radius:12px}
+.source{border-radius:12px;transition:transform .2s,border-color .2s}
+.source:hover{transform:translateY(-3px);border-color:#b18a4a}
+footer{padding:48px 22px}
+/* Prevent sideways movement; the document itself scrolls vertically like a normal page. */
+section,header,footer,main{max-width:100%}
+img{max-width:100%}
+@media(max-width:800px){.hero{min-height:570px}.wrap{padding:58px 18px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}#map{height:460px}.nav{padding-inline:16px}}
+@media(max-width:560px){.cards{grid-template-columns:1fr}.hero{min-height:560px}.hero h1{font-size:clamp(42px,13vw,64px)}.hero-inner{padding-inline:20px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:18px 14px}.map-top{display:block}.map-top span{display:block;margin-top:4px}#map{height:390px}.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<header>
- <div><div class="logo"><b>BABYLON</b> NAV <span style="font-size:10px;color:#f3b44c">1.0</span></div><div class="tag">ملاحة ذكية لمحافظة بابل</div></div>
- <button id="locateTop" title="موقعي الحالي">◎ موقعي</button>
-</header>
-<main>
-<aside>
- <h2>وين تريد تروح؟</h2>
- <div class="desc">ابحث عن وجهتك داخل محافظة بابل، وحدد موقع انطلاقك أو استخدم GPS حتى نرسم لك الطريق على الشوارع.</div>
- <div class="field"><label for="from">نقطة الانطلاق</label><input id="from" placeholder="موقعي الحالي (أو اكتب مكان الانطلاق)"></div>
- <div class="field"><label for="to">الوجهة داخل بابل</label><input id="to" placeholder="مثلاً: شارع 40، الحلة أو جامعة بابل"></div>
- <div class="row"><button id="gps">◎ استخدم موقعي</button><button id="swap">⇅ تبديل</button></div>
- <button class="primary" id="route">اعرض أفضل طريق</button>
- <button class="secondary" id="clear">مسح المسار</button>
- <div id="status">الخريطة جاهزة. ابحث عن وجهتك أو اضغط «استخدم موقعي» للانطلاق.</div>
- <div id="routeInfo"><div class="big" id="distance">—</div><div class="small" id="duration">—</div><div class="small" id="routeLabel">المسار المقترح</div><ol id="steps"></ol></div>
- <div class="desc" style="margin-top:12px">الملاحة تعتمد على بيانات الطرق المتاحة في OpenStreetMap. قد تختلف أوقات الوصول عن الواقع بسبب عدم توفر بيانات ازدحام حيّة.</div>
-</aside>
-<div id="map"></div>
-</main>
+<header class="top"><nav class="nav"><div class="brand"><div class="seal">𒀭</div><div>BABYLON HERITAGE<small>موسوعة آثار بابل</small></div></div><div class="links"><a href="#history"><i data-lucide="history" aria-hidden="true"></i> التاريخ</a><a href="#sites"><i data-lucide="landmark" aria-hidden="true"></i> الآثار</a><a href="#palace"><i data-lucide="building-2" aria-hidden="true"></i> قصر صدام</a><a href="#map-section"><i data-lucide="map-pinned" aria-hidden="true"></i> الخريطة</a><a href="#gallery"><i data-lucide="images" aria-hidden="true"></i> الصور</a><a href="#knowledge"><i data-lucide="book-open" aria-hidden="true"></i> حياة البابليين</a></div></nav></header>
+<section class="hero"><div class="hero-inner"><div class="eyebrow">IRAQ · BABIL GOVERNORATE · ANCIENT MESOPOTAMIA</div><h1>بابل…<br>حين تكلمت الحضارة</h1><p>رحلة في مدينة صنعت فصولاً من تاريخ الإنسانية؛ من أسوارها وبواباتها ومعابدها إلى آثارها التي ما زالت تروي حكاية آلاف السنين.</p><div class="hero-actions"><a class="btn gold" href="#sites">اكتشف آثار بابل</a><a class="btn ghost" href="#map-section">استكشف الخريطة</a></div></div></section>
+<div class="stats"><div class="stat"><b>2019</b><span>عام إدراج بابل على قائمة التراث العالمي</span></div><div class="stat"><b>1,054.3</b><span>هكتار مساحة الموقع المدرج</span></div><div class="stat"><b>85 كم</b><span>تقريباً جنوب بغداد</span></div><div class="stat"><b>626–539 ق.م</b><span>عصر الإمبراطورية البابلية الحديثة</span></div></div>
+<section class="wrap" id="history"><div class="section-head"><div><div class="kicker">THE STORY OF BABYLON</div><h2>حكاية مدينة عبر العصور</h2></div><p>بابل ليست أثراً واحداً، بل مدينة تراكمت فيها طبقات من التاريخ والسياسة والدين والعمارة.</p></div><div class="intro-grid"><div class="intro-copy"><p>تقع بقايا مدينة بابل القديمة قرب مدينة الحلة في محافظة بابل، على مقربة من نهر الفرات. تعود شواهد الاستيطان فيها إلى الألف الثالث قبل الميلاد، وأصبحت مركزاً سياسياً مهماً في عصور متعاقبة.</p><p>ارتبط اسمها بملوك بارزين، منهم حمورابي الذي اشتهر بمجموعته القانونية، ثم نبوخذنصر الثاني الذي شهدت المدينة في عهده توسعاً عمرانياً وزخرفياً كبيراً. كانت بابل مركزاً للسلطة والعبادة والمعرفة، وامتد تأثيرها إلى مناطق واسعة من الشرق الأدنى القديم.</p><div class="quote">«إن قيمة بابل لا تكمن في مبانيها وحدها، بل في أثرها العميق في ذاكرة العالم وتاريخ المدن.»</div></div><div class="timeline"><div class="event"><b>الألف الثالث ق.م</b><p>تظهر شواهد مبكرة للاستيطان في موقع بابل.</p></div><div class="event"><b>1792–1750 ق.م تقريباً</b><p>عهد حمورابي، وترتبط به مرحلة مهمة من تاريخ المملكة البابلية القديمة.</p></div><div class="event"><b>604–562 ق.م</b><p>عهد نبوخذنصر الثاني؛ توسعت المدينة وازدهرت منشآتها الملكية والدينية.</p></div><div class="event"><b>626–539 ق.م</b><p>الفترة التي كانت فيها بابل عاصمة الإمبراطورية البابلية الحديثة.</p></div><div class="event"><b>2019 م</b><p>إدراج موقع بابل على قائمة التراث العالمي لليونسكو.</p></div></div></div></section>
+<section class="wrap" id="sites" style="background:#eae3d6;max-width:none"><div style="max-width:1180px;margin:auto"><div class="section-head"><div><div class="kicker">ARCHAEOLOGICAL LANDMARKS</div><h2>أبرز آثار بابل</h2></div><p>تعرف على مجموعة من المعالم التي تكشف تخطيط المدينة القديمة ومعتقداتها وفنونها.</p></div><div class="cards">
+<article class="card"><div class="card-img"><div class="placeholder">𒀭</div><img data-commons="Ishtar Gate Babylon" alt="بوابة عشتار" loading="lazy"></div><div class="card-body"><h3>بوابة عشتار</h3><p>من أشهر بوابات المدينة الداخلية، ارتبطت بشارع الموكب، وزُينت بالطابوق المزجج وصور حيوانات رمزية مثل التنين المرتبط بمردوخ والثور المرتبط بأدد. الجزء المعروض في موقع بابل يختلف عن إعادة تركيب البوابة الموجودة في متحف بيرغامون ببرلين.</p><span class="tag">العمارة الملكية</span></div></article>
+<article class="card"><div class="card-img"><div class="placeholder">𒆳</div><img data-commons="Processional Way Babylon" alt="شارع الموكب" loading="lazy"></div><div class="card-body"><h3>شارع الموكب</h3><p>محور احتفالي مهم في قلب المدينة، قاد باتجاه بوابة عشتار ومركز بابل الديني. ارتبط بمواكب الأعياد، وزُينت جوانبه في بعض أجزائه بصور الأسود البارزة.</p><span class="tag">الطريق الاحتفالي</span></div></article>
+<article class="card"><div class="card-img"><div class="placeholder">♌</div><img data-commons="Lion of Babylon statue" alt="أسد بابل" loading="lazy"></div><div class="card-body"><h3>أسد بابل</h3><p>تمثال حجري داكن يصور أسداً يطأ شخصاً. يبلغ طوله نحو 2.6 متر وارتفاعه 1.95 متر دون قاعدته، ويرتبط الأسد في الرمزية البابلية بالإلهة عشتار.</p><span class="tag">النحت والرمزية</span></div></article>
+<article class="card"><div class="card-img"><div class="placeholder">𒂍</div><img data-commons="Etemenanki ziggurat Babylon" alt="زقورة إيتمنانكي" loading="lazy"></div><div class="card-body"><h3>زقورة إيتمنانكي</h3><p>معبد مدرّج مكرّس للإله مردوخ، ويُربط اسمه تقليدياً بفكرة برج بابل في الروايات اللاحقة. بقيت منه آثار ومعلومات أثرية تساعد على فهم مركز المدينة الديني.</p><span class="tag">المعبد المدرّج</span></div></article>
+<article class="card"><div class="card-img"><div class="placeholder">𒀭</div><img data-commons="Ninmakh Temple Babylon" alt="معبد ننماخ" loading="lazy"></div><div class="card-body"><h3>معبد ننماخ</h3><p>معبد مكرّس للإلهة الأم ننماخ، أعيد بناؤه في عهود قديمة متعددة. كشفت أعمال التنقيب عن طبقات بناء متعاقبة، ويواجه الموقع تحديات تتعلق بالرطوبة والصيانة.</p><span class="tag">العمارة الدينية</span></div></article>
+<article class="card"><div class="card-img"><div class="placeholder">▦</div><img data-commons="Babylon archaeological ruins Iraq" alt="أسوار وآثار بابل" loading="lazy"></div><div class="card-body"><h3>الأسوار والقصور</h3><p>تضم المدينة بقايا تحصينات داخلية وخارجية ومجمعات قصور ومعابد. وتوضح هذه المنشآت حجم المدينة وتنظيمها الحضري ومكانتها السياسية.</p><span class="tag">التحصينات والقصور</span></div></article>
+</div></div></section>
+<section class="wrap" id="knowledge"><div class="section-head"><div><div class="kicker">LIFE IN ANCIENT BABYLON</div><h2>كيف كانت الحياة في بابل؟</h2></div><p>لم تكن بابل مجرد قصور وبوابات؛ كانت مدينة يعيش فيها التجار والحرفيون والكتبة والكهنة والعائلات.</p></div><div class="cards">
+<article class="card"><div class="card-body"><h3>الكتابة والمعرفة</h3><p>استخدم الكتبة الكتابة المسمارية على ألواح الطين لتسجيل العقود والرسائل والحسابات والنصوص الدينية والأدبية. وكان إعداد الكاتب يتطلب تعلّم علامات كثيرة وممارسة طويلة.</p><span class="tag">الألواح المسمارية</span></div></article>
+<article class="card"><div class="card-body"><h3>التجارة والأسواق</h3><p>ارتبطت المدينة بشبكات تبادل واسعة عبر بلاد الرافدين والمناطق المجاورة. وشملت السلع الحبوب والتمور والمنسوجات والمواد الخام، وكانت العقود والديون تُسجّل كتابةً.</p><span class="tag">الاقتصاد والحياة اليومية</span></div></article>
+<article class="card"><div class="card-body"><h3>الدين والمعابد</h3><p>احتلت المعابد مكانة مركزية في تنظيم المدينة ومعتقداتها. ارتبط مردوخ بمدينة بابل، وكان معبده إيساكيلا من أهم مراكز العبادة، كما ارتبطت الزقورة إيتمنانكي بالمشهد الديني.</p><span class="tag">المعتقدات القديمة</span></div></article>
+<article class="card"><div class="card-body"><h3>الرياضيات والفلك</h3><p>طوّر علماء بلاد الرافدين أساليب حسابية وفلكية متقدمة لعصرهم، وسجلوا مشاهدات السماء وحركات الأجرام. وأسهم النظام الستيني في إرث حسابي ما زالت آثاره واضحة في تقسيم الساعة والدائرة.</p><span class="tag">العلوم البابلية</span></div></article>
+<article class="card"><div class="card-body"><h3>القانون والإدارة</h3><p>اشتهر حمورابي بمجموعته القانونية المنقوشة على مسلة، وهي مصدر مهم لدراسة القضاء والعقوبات والعلاقات الاجتماعية والاقتصادية في عصره. ولا تمثل هذه المجموعة وحدها كل قوانين بابل عبر تاريخها.</p><span class="tag">مجموعة حمورابي</span></div></article>
+<article class="card"><div class="card-body"><h3>العمارة والمواد</h3><p>كان الطابوق الطيني والمجفف بالشمس والمفخور من المواد الأساسية في البناء، واستُخدم الطابوق المزجج في بعض الواجهات والزخارف الملكية. وفرضت بيئة السهل الرسوبي حلولاً إنشائية تناسب وفرة الطين وقلة الحجر.</p><span class="tag">تقنيات البناء</span></div></article>
+</div><div class="quote" style="margin-top:26px">معلومة مهمة: كثير من معرفتنا ببابل جاء من التنقيبات الأثرية والألواح المسمارية والنقوش، لذلك قد تتغير بعض التفسيرات مع ظهور اكتشافات ودراسات جديدة.</div></section>
+<section class="palace" id="palace"><div class="wrap"><div class="section-head"><div><div class="kicker">MODERN HISTORY · BABYLON</div><h2>قصر صدام على تل بابل</h2></div><p>طبقة حديثة من تاريخ الموقع، لا ينبغي الخلط بينها وبين القصور الأثرية القديمة.</p></div><div class="palace-grid"><div class="palace-photo"><img data-commons="Saddam Hussein palace Babylon hill" alt="قصر صدام في بابل" loading="lazy"></div><div class="palace-copy"><p>خلال حكم صدام حسين (1979–2003)، نُفذت في بابل أعمال إعادة بناء وتدخلات عمرانية واسعة. ومن أبرزها إنشاء تل اصطناعي عُرف باسم «تل صدام» وإقامة قصر حديث فوقه، في موضع يطل على المشهد الأثري ونهر الفرات.</p><p>جاء المشروع ضمن سياسة إحياء بابل وإبراز الصلة الرمزية بين الحكم الحديث وملوك بابل القدماء، ولا سيما نبوخذنصر الثاني. وشملت التدخلات أيضاً إعادة بناء أجزاء من منشآت قديمة وإضافة مبانٍ وقنوات وبحيرات.</p><p>لكن هذه الأعمال أثارت انتقادات أثرية؛ إذ إن البناء الحديث والمواد غير المتوافقة مع الطابوق الأثري قد يضر بأصالة الموقع ويؤثر في بقاياه. لذلك يجب التمييز دائماً بين الأثر الأصلي والترميم أو البناء الحديث.</p><div class="note"><b>ملاحظة تاريخية:</b> هذا القصر مبنى حديث من القرن العشرين، وليس قصراً بابلياً قديماً. لا تتوفر في المصادر المفتوحة التي اعتمدت عليها هنا تفاصيل موثقة كافية عن جميع غرفه أو مخططه الداخلي؛ لذلك لم أضع تفاصيل معمارية غير مؤكدة.</div></div></div></div></section>
+<section class="wrap" id="map-section"><div class="section-head"><div><div class="kicker">EXPLORE THE SITE</div><h2>خريطة آثار بابل</h2></div><p>خريطة تفاعلية لموقع بابل الأثري ومحيطه. اضغط على العلامة لقراءة اسم الموقع، واستخدم أدوات الخريطة للتكبير والتحريك.</p></div><div class="map-shell"><div class="map-top"><b>الموقع الأثري · محافظة بابل · العراق</b><span>خريطة تفاعلية</span></div><div id="map"></div><p class="map-note">العلامة الرئيسية تشير إلى الإحداثيات المركزية المسجلة لدى اليونسكو. بقية العلامات إرشادية تقريبية وليست مسحاً مساحياً أو بديلاً عن خريطة إدارة الموقع. طبقات الخريطة تحتاج إلى الإنترنت.</p></div><div style="margin-top:15px"><a class="btn gold" href="https://whc.unesco.org/en/list/278/maps/" target="_blank" rel="noopener">فتح خرائط بابل الرسمية لدى اليونسكو</a> <a class="btn" style="background:#dfd2b8" href="https://www.google.com/maps/search/?api=1&query=Babylon+Archaeological+Site+Iraq" target="_blank" rel="noopener">فتح الموقع على خرائط Google</a></div></section>
+<section class="gallery" id="gallery"><div class="wrap"><div class="section-head"><div><div class="kicker">PHOTO ARCHIVE</div><h2>معرض صور بابل</h2></div><p>تُجلب الصور تلقائياً من ويكيميديا كومنز عند توفرها. اضغط على الصورة لفتح ملفها ومصدرها.</p></div><div class="gallery-grid" id="galleryGrid">
+<div class="photo loading"><span>بوابة عشتار</span></div><div class="photo loading"><span>أسد بابل</span></div><div class="photo loading"><span>آثار المدينة القديمة</span></div><div class="photo loading"><span>معبد ننماخ</span></div><div class="photo loading"><span>شارع الموكب</span></div><div class="photo loading"><span>القصر الحديث على التل</span></div><div class="photo loading"><span>الطابوق والزخارف</span></div><div class="photo loading"><span>بابل من الأعلى</span></div>
+</div></div></section>
+<section class="wrap"><div class="section-head"><div><div class="kicker">RESEARCH & REFERENCES</div><h2>مصادر للتوسع والقراءة</h2></div><p>اعتمدت المعلومات التاريخية الأساسية على مصادر مؤسساتية ومشاريع توثيق تراثي. بعض تفاصيل الآثار ما زالت موضع بحث.</p></div><div class="sources">
+<a class="source" href="https://whc.unesco.org/en/list/278/" target="_blank" rel="noopener"><b>اليونسكو · موقع بابل</b><span>قيمة الموقع العالمية، المساحة، وتاريخ الإدراج.</span></a>
+<a class="source" href="https://www.wmf.org/projects/ishtar-gate-of-babylon" target="_blank" rel="noopener"><b>World Monuments Fund · بوابة عشتار</b><span>تاريخ البوابة وأعمال توثيقها وصيانتها.</span></a>
+<a class="source" href="https://www.wmf.org/projects/ninmakh-temple-babylon" target="_blank" rel="noopener"><b>World Monuments Fund · معبد ننماخ</b><span>تاريخ المعبد ومراحل بنائه وحالته.</span></a>
+<a class="source" href="https://www.wmf.org/projects/lion-babylon" target="_blank" rel="noopener"><b>World Monuments Fund · أسد بابل</b><span>وصف التمثال ودلالته وأعمال حمايته.</span></a>
+<a class="source" href="https://www.cyark.org/projects/babylon/overview" target="_blank" rel="noopener"><b>CyArk · بابل ثلاثية الأبعاد</b><span>توثيق رقمي وصور ونماذج ثلاثية الأبعاد.</span></a>
+<a class="source" href="https://archeologie.culture.gouv.fr/proche-orient/en/babylon" target="_blank" rel="noopener"><b>وزارة الثقافة الفرنسية · بابل</b><span>شرح تاريخي وتخطيط المدينة ومعابدها.</span></a>
+</div></section>
+<footer><b>BABYLON HERITAGE</b><br>موسوعة تعريفية بآثار محافظة بابل · العراق · الإصدار 3.0<br>هذا الموقع مشروع ثقافي تعريفي مستقل، وليس موقعاً رسمياً لليونسكو أو لهيئة الآثار والتراث العراقية.</footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
 <script>
-const BABYLON_BOUNDS=[[32.05,44.00],[33.05,45.15]];
-const map=L.map('map',{zoomControl:true}).setView([32.48,44.42],10);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
- maxZoom:19,attribution:'© OpenStreetMap contributors'
-}).addTo(map);
-let start=null,destination=null,routeLayer=null,startMarker=null,endMarker=null,meMarker=null,lastRoutes=[];
-const $=id=>document.getElementById(id);
-function status(t){$('status').textContent=t}
-function inBabil(lat,lon){return lat>=32.05&&lat<=33.05&&lon>=44.00&&lon<=45.15}
-function markerIcon(color){return L.divIcon({className:'',html:`<div style="width:18px;height:18px;border-radius:50%;background:${color};border:3px solid white;box-shadow:0 1px 7px #0008"></div>`,iconSize:[18,18],iconAnchor:[9,9]})}
-function setMarker(which,latlon,label){
- const mk=L.marker([latlon.lat,latlon.lon],{icon:markerIcon(which==='start'?'#18a8ff':'#20bd78')}).addTo(map).bindPopup(label);
- if(which==='start'){if(startMarker)map.removeLayer(startMarker);startMarker=mk;start=latlon}
- else{if(endMarker)map.removeLayer(endMarker);endMarker=mk;destination=latlon}
-}
-async function geocode(q){
- const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=iq&viewbox=44.00,33.05,45.15,32.05&bounded=1&accept-language=ar&q='+encodeURIComponent(q+', محافظة بابل، العراق');
- const r=await fetch(url,{headers:{'Accept':'application/json'}});
- if(!r.ok)throw new Error('خدمة البحث غير متاحة حالياً');
- const data=await r.json();
- const found=data.filter(x=>inBabil(+x.lat,+x.lon));
- if(!found.length)throw new Error('ما لكيت هذا المكان داخل محافظة بابل. جرّب اسم المنطقة أو أقرب شارع.');
- return found[0];
-}
-async function findPlace(q,which){
- const d=await geocode(q);
- const point={lat:+d.lat,lon:+d.lon,name:d.name||d.display_name};
- setMarker(which,point,point.name);
- map.flyTo([point.lat,point.lon],16);
- return point;
-}
-function formatDistance(m){return m>=1000?(m/1000).toFixed(1)+' كم':Math.round(m)+' متر'}
-function maneuverText(step){
- const m=step.maneuver||{},type=m.type||'',mod=m.modifier||'';
- const words={depart:'انطلق',arrive:'وصلت إلى وجهتك',turn:'انعطف',new_name:'واصل باتجاه',continue:'استمر',roundabout:'ادخل الدوار',merge:'اندماج',fork:'اختر التفرع',end_of_road:'نهاية الطريق'};
- const turns={left:'يساراً',right:'يميناً',straight:'للأمام',slight_left:'يساراً قليلاً',slight_right:'يميناً قليلاً',uturn:'استدر'};
- let t=words[type]||'واصل السير';
- if(turns[mod])t+=' '+turns[mod];
- if(step.name)t+=' باتجاه '+step.name;
- return t;
-}
-async function buildRoute(){
- try{
-  $('route').disabled=true;status('جارٍ تحديد المواقع وحساب المسار...');
-  if(!$('to').value.trim())throw new Error('اكتب اسم الوجهة أولاً.');
-  if(!$('from').value.trim()||$('from').value.trim()==='موقعي الحالي'){
-   if(!start)await getGPS(false);
-  }else if(!start||start.name!==$('from').value.trim()){
-   const a=await findPlace($('from').value.trim(),'start');start=a;
-  }
-  if(!destination||destination.name!==$('to').value.trim()){
-   const b=await findPlace($('to').value.trim(),'end');destination=b;
-  }
-  if(!start||!destination)throw new Error('حدد نقطة الانطلاق والوجهة.');
-  const url=`https://router.project-osrm.org/route/v1/driving/${start.lon},${start.lat};${destination.lon},${destination.lat}?alternatives=3&steps=true&overview=full&geometries=geojson`;
-  const r=await fetch(url);if(!r.ok)throw new Error('تعذر حساب الطريق حالياً.');
-  const data=await r.json();if(data.code!=='Ok'||!data.routes?.length)throw new Error('ماكو طريق متاح بين هذين الموقعين ضمن بيانات الطرق.');
-  lastRoutes=data.routes;
-  if(routeLayer)map.removeLayer(routeLayer);
-  routeLayer=L.geoJSON(data.routes[0].geometry,{style:{color:'#087fd0',weight:7,opacity:.9}}).addTo(map);
-  map.fitBounds(routeLayer.getBounds(),{padding:[35,35]});
-  const rt=data.routes[0];
-  $('distance').textContent=formatDistance(rt.distance);
-  $('duration').textContent='الوقت التقريبي: '+Math.round(rt.duration/60)+' دقيقة';
-  $('routeLabel').textContent=data.routes.length>1?'تم اختيار المسار المقترح. تتوفر '+data.routes.length+' مسارات إذا كانت متاحة.':'المسار المتاح حسب بيانات الطرق';
-  const steps=rt.legs.flatMap(l=>l.steps).filter(x=>x.distance>5);
-  $('steps').innerHTML='';
-  steps.slice(0,14).forEach(st=>{const li=document.createElement('li');li.textContent=maneuverText(st)+' — '+formatDistance(st.distance);$('steps').appendChild(li)});
-  $('routeInfo').style.display='block';status('تم رسم الطريق. اتبع الخط الأزرق للوصول إلى وجهتك.');
- }catch(e){status(e.message||'حدث خطأ أثناء حساب الطريق.')}
- finally{$('route').disabled=false}
-}
-function getGPS(shouldRoute=true){
- return new Promise((resolve,reject)=>{
-  if(!navigator.geolocation){const e=new Error('المتصفح لا يدعم تحديد الموقع.');status(e.message);reject(e);return}
-  status('بانتظار إذن تحديد موقعك...');
-  navigator.geolocation.getCurrentPosition(pos=>{
-   const lat=pos.coords.latitude,lon=pos.coords.longitude;
-   if(!inBabil(lat,lon)){status('موقعك الحالي خارج حدود محافظة بابل. تقدر تكتب نقطة انطلاق داخل بابل.');reject(new Error('الموقع خارج بابل'));return}
-   const point={lat,lon,name:'موقعي الحالي'};
-   setMarker('start',point,'موقعي الحالي');$('from').value='موقعي الحالي';map.setView([lat,lon],16);
-   if(meMarker)map.removeLayer(meMarker);
-   meMarker=L.circleMarker([lat,lon],{radius:7,color:'#fff',weight:3,fillColor:'#087fd0',fillOpacity:1}).addTo(map);
-   status('تم تحديد موقعك. اكتب وجهتك واضغط اعرض أفضل طريق.');resolve(point);
-   if(shouldRoute&&$('to').value.trim())buildRoute();
-  },err=>{let msg=err.code===1?'لازم تسمح للمتصفح باستخدام موقعك. افتح الموقع عبر HTTPS ووافق على إذن الموقع.':'ما قدرنا نحدد موقعك؛ اكتب نقطة الانطلاق يدوياً.';status(msg);reject(new Error(msg))},{enableHighAccuracy:true,timeout:15000,maximumAge:10000});
- });
-}
-$('gps').onclick=()=>getGPS(false).catch(()=>{});
-$('locateTop').onclick=()=>getGPS(false).catch(()=>{});
-$('route').onclick=buildRoute;
-$('swap').onclick=()=>{
- const a=$('from').value;$ ('from').value=$('to').value;$ ('to').value=a;
- const p=start;start=destination;destination=p;
- if(start&&destination){setMarker('start',start,'نقطة الانطلاق');setMarker('end',destination,'الوجهة')}
-};
-$('clear').onclick=()=>{
- if(routeLayer)map.removeLayer(routeLayer);routeLayer=null;
- if(startMarker)map.removeLayer(startMarker);if(endMarker)map.removeLayer(endMarker);
- start=null;destination=null;$('routeInfo').style.display='none';status('تم مسح المسار. اكتب وجهة جديدة.');
-};
-map.on('click',e=>{
- if(!$('from').value.trim()||$('from').value==='موقعي الحالي'){
-  $('from').value='نقطة على الخريطة';setMarker('start',{lat:e.latlng.lat,lon:e.latlng.lng,name:'نقطة على الخريطة'},'نقطة الانطلاق');
- }else{
-  $('to').value='وجهة محددة على الخريطة';setMarker('end',{lat:e.latlng.lat,lon:e.latlng.lng,name:'وجهة محددة'},'الوجهة');
- }
-});
+if(window.lucide) lucide.createIcons();
+const map=L.map('map').setView([32.542,44.421],15);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+const spots=[
+{p:[32.542,44.421],n:'مركز موقع بابل الأثري',d:'الإحداثيات المركزية المنشورة في ملف اليونسكو.'},
+{p:[32.545,44.421],n:'منطقة بوابة عشتار',d:'موضع إرشادي تقريبي ضمن منطقة الآثار.'},
+{p:[32.543,44.423],n:'منطقة معبد ننماخ',d:'موضع إرشادي تقريبي؛ راجع مخطط الموقع الرسمي.'},
+{p:[32.539,44.424],n:'منطقة الآثار الجنوبية',d:'علامة عامة لاستكشاف المنطقة الأثرية.'},
+{p:[32.548,44.418],n:'منطقة القصور والأسوار',d:'علامة إرشادية تقريبية.'}
+];
+spots.forEach((s,i)=>L.marker(s.p).addTo(map).bindPopup('<b>'+s.n+'</b><br>'+s.d));
+const queries=['Ishtar Gate Babylon','Lion of Babylon statue','Babylon archaeological site Iraq ruins','Ninmakh Temple Babylon','Processional Way Babylon','Saddam palace Babylon','Babylon glazed brick relief','Babylon Iraq aerial archaeological'];
+async function commons(q){const u='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent('filetype:bitmap '+q)+'&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url&iiurlwidth=900&format=json&origin=*';const r=await fetch(u);if(!r.ok)throw Error('image');const j=await r.json();return Object.values(j.query?.pages||{}).map(p=>({title:p.title,url:p.imageinfo?.[0]?.thumburl||p.imageinfo?.[0]?.url,source:'https://commons.wikimedia.org/wiki/'+encodeURIComponent(p.title.replaceAll(' ','_'))})).filter(x=>x.url)}
+document.querySelectorAll('img[data-commons]').forEach(async img=>{try{const arr=await commons(img.dataset.commons);if(arr[0]){img.src=arr[0].url;img.parentElement.querySelector('.placeholder')?.remove();img.onerror=()=>{img.style.display='none'}}else img.style.display='none'}catch(e){img.style.display='none'}});
+const grid=document.getElementById('galleryGrid');
+queries.forEach(async(q,i)=>{const card=grid.children[i];try{const arr=await commons(q);card.classList.remove('loading');if(arr[0]){const im=document.createElement('img');im.src=arr[0].url;im.alt=q;im.loading='lazy';im.onerror=()=>{im.remove();card.style.background='#294238'};card.insertBefore(im,card.firstChild);card.onclick=()=>window.open(arr[0].source,'_blank','noopener')}else card.querySelector('span').textContent+=' · لا تتوفر صورة حالياً'}catch(e){card.classList.remove('loading');card.querySelector('span').textContent+=' · تعذر تحميل الصورة'}});
 </script>
-</body>
-</html>
+
+<style>
+#bai-launch{position:fixed;left:22px;bottom:22px;z-index:9998;border:1px solid #d9b66e;background:linear-gradient(135deg,#173c32,#0b211d);color:#f7e6bd;border-radius:999px;padding:13px 18px;font:700 15px system-ui;box-shadow:0 10px 35px #0008;cursor:pointer;display:flex;gap:10px;align-items:center}
+#bai-launch .orb{width:11px;height:11px;border-radius:50%;background:#d9b66e;box-shadow:0 0 14px #e8c477}
+#bai-panel{position:fixed;left:20px;bottom:82px;width:min(410px,calc(100vw - 28px));height:min(620px,calc(100dvh - 115px));z-index:9999;display:none;flex-direction:column;background:#101d19;border:1px solid #b99a5b;border-radius:20px;box-shadow:0 24px 80px #000b;overflow:hidden;color:#f5eddd;font-family:system-ui}
+#bai-panel.open{display:flex}.bai-head{padding:16px;background:linear-gradient(120deg,#183e33,#102720);border-bottom:1px solid #806b42;display:flex;align-items:center;gap:12px}.bai-logo{width:42px;height:42px;border-radius:14px;background:#d8b66d;color:#14251f;display:grid;place-items:center;font-weight:900;font-size:20px}.bai-head strong{display:block}.bai-head small{color:#d5c49e}.bai-close{margin-right:auto;border:0;background:transparent;color:#fff;font-size:24px;cursor:pointer}.bai-messages{padding:15px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:12px;background:radial-gradient(ellipse at top,#1b332b,#101d19 65%)}.bai-msg{max-width:90%;padding:11px 13px;border-radius:15px;line-height:1.75;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.bai-msg.bot{align-self:flex-start;background:#203a30;border:1px solid #3e5b48}.bai-msg.user{align-self:flex-end;background:#d9b66e;color:#18251e}.bai-suggest{display:flex;gap:7px;flex-wrap:wrap;padding:0 13px 12px}.bai-suggest button{background:#1a3028;color:#e9d8b2;border:1px solid #53684e;border-radius:30px;padding:7px 10px;font-size:12px;cursor:pointer}.bai-form{display:flex;gap:8px;padding:12px;border-top:1px solid #465548;background:#14241e}.bai-form textarea{flex:1;resize:none;max-height:100px;min-height:43px;border-radius:12px;border:1px solid #62735c;background:#0d1915;color:white;padding:11px;font:14px system-ui;outline:none}.bai-form button{width:46px;border:0;border-radius:12px;background:#d9b66e;color:#15251e;font-size:20px;font-weight:bold;cursor:pointer}.bai-note{font-size:10px;color:#a8ad9d;text-align:center;padding:0 10px 9px;background:#14241e}
+</style>
+<button id="bai-launch" type="button" aria-label="افتح مساعد آثار بابل"><span class="orb"></span> BABYLON AI</button>
+<section id="bai-panel" aria-label="مساعد آثار بابل" dir="rtl">
+ <header class="bai-head"><div class="bai-logo">✧</div><div><strong>BABYLON AI</strong><small>مساعدك لاستكشاف تاريخ وآثار بابل</small></div><button class="bai-close" id="bai-close" aria-label="إغلاق">×</button></header>
+ <div class="bai-messages" id="bai-messages"><div class="bai-msg bot">أهلاً بيك! أني مساعد آثار بابل. اسألني عن مدينة بابل، بوابة عشتار، أسد بابل، القصور أو أي موقع أثري بالمحافظة. 🏛️</div></div>
+ <div class="bai-suggest"><button type="button">شنو قصة بوابة عشتار؟</button><button type="button">احچيلي عن قصر صدام</button><button type="button">منو نبوخذنصر؟</button></div>
+ <form class="bai-form" id="bai-form"><textarea id="bai-input" rows="1" maxlength="1200" placeholder="اكتب سؤالك عن آثار بابل..."></textarea><button type="submit" aria-label="إرسال">➤</button></form>
+ <div class="bai-note">قد تختلف التفاصيل التاريخية؛ اطلب المصادر عند الحاجة.</div>
+</section>
+<script>
+(()=>{
+ const endpoint='/api/chat'; // بعد نشر الخادم، غيّر هذا الرابط إلى رابط Cloudflare Worker
+ const panel=document.getElementById('bai-panel'),launch=document.getElementById('bai-launch'),close=document.getElementById('bai-close'),form=document.getElementById('bai-form'),input=document.getElementById('bai-input'),messages=document.getElementById('bai-messages');
+ const history=[];let busy=false;
+ function open(){panel.classList.add('open');input.focus()}function add(text,who){const el=document.createElement('div');el.className='bai-msg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el}
+ launch.addEventListener('click',open);close.addEventListener('click',()=>panel.classList.remove('open'));
+ document.querySelectorAll('.bai-suggest button').forEach(b=>b.addEventListener('click',()=>{input.value=b.textContent;form.requestSubmit()}));
+ form.addEventListener('submit',async e=>{e.preventDefault();const q=input.value.trim();if(!q||busy)return;busy=true;input.value='';add(q,'user');history.push({role:'user',content:q});const pending=add('دا أبحث وأرتبلك الجواب…','bot');
+ try{const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-10)})});if(!res.ok)throw new Error('الخادم غير مفعّل بعد.');const data=await res.json();if(!data.answer)throw new Error(data.error||'ما وصلني جواب.');pending.textContent=data.answer;history.push({role:'assistant',content:data.answer});}
+ catch(err){pending.textContent='المساعد جاهز من ناحية التصميم، لكن يحتاج ربط الخادم الآمن حتى يجاوب فعلياً. '+(err.message||'');}
+ finally{busy=false;messages.scrollTop=messages.scrollHeight;input.focus()}
+ });
+})();
+</script>
+
+</body></html>
